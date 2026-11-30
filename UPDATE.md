@@ -38,6 +38,7 @@
 | assistant `"{"` prefill 제거, 응답을 그대로 JSON으로 변환 | Haiku 5.5는 prefill을 지원하지 않음 (시스템 프롬프트의 "JSON만 출력" 지시로 충분) | 4장 `entity_memory.py` |
 | ReAct 시스템 프롬프트에 "Action은 텍스트로 쓰지 말고 실제 Tool 호출로 실행합니다" 추가 | Haiku 5.5가 `Action: get_weather(...)`를 글자로만 쓰고 툴을 호출하지 않는 경우가 있음 | 3장 `react_agent.py` |
 | 가격 상수를 Haiku 5.5 기준($0.10 / $0.50)으로 변경 | 모델 변경에 따라 비용 계산을 맞춤 | 5장 `cost_guard.py` |
+| 비용 계산의 `/ 200_000` → `/ 1_000_000` | 가격이 1M 토큰당 기준이라 기존 코드는 비용을 5배로 계산하던 버그 수정 | 5장 `cost_guard.py` |
 | 출력 예시 주석 `31` → `33` | 새 토크나이저는 같은 문장도 토큰 수가 조금 더 많음 | 4장 `token_count.py` |
 
 `5장 structured_output.py`는 Haiku 5.5가 툴 강제 호출(`tool_choice={"type": "tool", ...}`)을 지원하므로 모델 이름만 바꾸고 책의 설명 그대로 둡니다.

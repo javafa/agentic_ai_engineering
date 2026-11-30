@@ -27,8 +27,9 @@ class CostGuard:
 
     def estimate_cost(self, input_tokens: int, output_tokens: int) -> float:
         """예상 비용을 계산한다 (USD)."""
-        input_cost = (input_tokens / 200_000) * self.INPUT_COST_PER_M
-        output_cost = (output_tokens / 200_000) * self.OUTPUT_COST_PER_M
+        # [2026-11-30 수정] 가격이 1M 토큰당 기준이므로 200_000이 아니라 1_000_000으로 나눠야 한다 (기존 코드는 비용이 5배로 계산됨)
+        input_cost = (input_tokens / 1_000_000) * self.INPUT_COST_PER_M
+        output_cost = (output_tokens / 1_000_000) * self.OUTPUT_COST_PER_M
         return input_cost + output_cost
 
     def get_daily_total(self) -> float:

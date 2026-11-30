@@ -1,10 +1,21 @@
+> ### 📢 업데이트 (2026-11-30)
+>
+> - **모델 변경**: `claude-sonnet-5` → `claude-sonnet-5-5`, 비용과 설명 때문에 쓰던 4.x 모델(`claude-sonnet-4-5`, `claude-haiku-4-5`) → `claude-haiku-5-5`
+> - **새 모델 대응**: 바뀐 모델에서 오류가 나는 부분만 최소한으로 고쳤습니다. 책의 코드 구조는 그대로입니다.
+>   - 응답 앞에 thinking 블록이 올 수 있어 텍스트만 읽도록 변경 (`content[0].text` → text 블록만 모으기, LangChain은 `.content` → `.text`)
+>   - Sonnet 5.5의 툴 강제 호출 제한에 맞춰 구조화된 출력을 `method="json_schema"`로 변경
+>   - Sonnet 5.5에서 막힌 `thinking={"type": "disabled"}` → `"between_tools"`, Haiku 5.5에서 막힌 assistant prefill 제거
+> - **버그 수정**: 5장 `cost_guard.py`가 비용을 5배로 계산하던 문제 수정 (`/ 200_000` → `/ 1_000_000`)
+> - **기존 환경**: 패키지를 최신으로 올려야 합니다 → `pip install -U -r requirements.txt`
+>
+> 바뀐 코드 위치에는 `# [2026-11-30 수정]` 주석으로 이유를 적었습니다.
+> 📄 전체 변경 내용과 이유: [**UPDATE.md**](UPDATE.md)
+
 <h1>하네스 엔지니어링으로 완성하는 에이전틱 AI</h1>
 
 > 도서 **『하네스 엔지니어링으로 완성하는 에이전틱 AI』**의 장별 실습 코드입니다. **Claude(Anthropic) + LangGraph** 중심.
 
 코드 폴더 `chapterN/`은 책의 **N장**과 1:1로 대응합니다.
-
-> **업데이트 (2026-11-30)** 예제 모델을 Claude Sonnet 5.5 / Haiku 5.5로 변경했습니다. 바뀐 내용과 이유는 [`UPDATE.md`](UPDATE.md)를 참고하세요.
 
 ---
 

@@ -9,9 +9,10 @@ client = Anthropic()
 class CostGuard:
     """API 호출 비용을 추적하고 제한한다."""
 
-    # claude-sonnet-4-5 가격 (2026년 4월 기준, 1M 토큰당)
-    INPUT_COST_PER_M = 3.00    # $3.00 / 1M input tokens
-    OUTPUT_COST_PER_M = 15.00  # $15.00 / 1M output tokens
+    # [2026-11-30 수정] 모델을 claude-haiku-5-5로 바꾸면서 가격을 수정 (기존: claude-sonnet-4-5 $3.00 / $15.00)
+    # claude-haiku-5-5 가격 (2026년 11월 기준, 1M 토큰당, 프롬프트 100K 토큰 이하)
+    INPUT_COST_PER_M = 0.10    # $0.10 / 1M input tokens
+    OUTPUT_COST_PER_M = 0.50   # $0.50 / 1M output tokens
 
     def __init__(self, daily_limit_usd: float = 10.0):
         self.daily_limit = daily_limit_usd
@@ -19,7 +20,7 @@ class CostGuard:
 
     def count_tokens(self, messages: list[dict], system: str = "") -> int:
         """보낼 메시지의 입력 토큰 수를 count_tokens API로 계산한다."""
-        params = {"model": "claude-sonnet-4-5", "messages": messages}
+        params = {"model": "claude-haiku-5-5", "messages": messages}
         if system:
             params["system"] = system
         return client.messages.count_tokens(**params).input_tokens
@@ -81,12 +82,13 @@ if __name__ == "__main__":
     else:
         # 4. 실제 API 호출
         response = client.messages.create(
-            model="claude-sonnet-4-5",
+            model="claude-haiku-5-5",
             max_tokens=1024,
             system=system,
             messages=messages,
         )
-        print("\nAI 응답:", response.content[0].text)
+        # [2026-11-30 수정] Haiku 5.5는 응답 앞에 thinking 블록이 올 수 있어 content[0].text 대신 text 블록만 모은다
+        print("\nAI 응답:", "".join(b.text for b in response.content if b.type == "text"))
 
         # 5. 호출 후 — 응답에 들어 있는 '실제' 사용량을 기록
         guard.record(

@@ -36,8 +36,9 @@ class State(TypedDict):
     trace: Annotated[list, add] # 에이전트 이름, 답변을 누적
 
 # 3) LLM
-llm = ChatAnthropic(model="claude-sonnet-5")
-router_llm = llm.with_structured_output(Route)
+# [2026-11-30 수정] Sonnet 5.5는 툴 강제 호출을 지원하지 않아 구조화된 출력(json_schema) 방식을 사용한다
+llm = ChatAnthropic(model="claude-sonnet-5-5")
+router_llm = llm.with_structured_output(Route, method="json_schema")
 
 # 4) 공통 실행 헬퍼 — 모든 에이전트가 이걸 통해 동작
 def run_agent(state, system_prompt, allowed_routes, agent_name):

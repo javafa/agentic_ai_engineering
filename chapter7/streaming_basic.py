@@ -11,8 +11,9 @@ class State(TypedDict):
     messages: Annotated[list, add_messages]
 
 # LLM
-llm = ChatAnthropic(model="claude-sonnet-5", streaming=True,
-                    thinking={"type": "disabled"})
+# [2026-11-30 수정] Sonnet 5.5는 thinking={"type": "disabled"}를 지원하지 않아 "between_tools"로 변경 (thinking 끔)
+llm = ChatAnthropic(model="claude-sonnet-5-5", streaming=True,
+                    thinking={"type": "between_tools"})
 
 # 노드
 def chatbot(state: State):

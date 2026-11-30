@@ -29,7 +29,8 @@ PERCEIVE_SYS = f"""당신은 가정용 로봇의 시각 인지 모듈입니다.
 def perceive(img_b64: str) -> Observation:
     """base64 JPEG 이미지를 받아 정형화된 시각 인지 결과(Observation)를 반환한다."""
     # LangChain의 구조화된 출력 기능 연동
-    model = vlm.with_structured_output(Observation)
+    # [2026-11-30 수정] Sonnet 5.5는 툴 강제 호출을 지원하지 않아 구조화된 출력(json_schema) 방식을 사용한다
+    model = vlm.with_structured_output(Observation, method="json_schema")
     # 멀티모달 입력을 위한 메시지 구성 (텍스트 질의 + 이미지 데이터)
     msg = HumanMessage(content=[
         {"type": "text", "text": "이 장면에서 보이는 물체를 인지합니다."},

@@ -20,21 +20,20 @@ class EntityMemory:
 
     def extract_and_store(self, user_msg: str, ai_msg: str):
         """대화에서 엔티티를 추출하고 저장한다."""
-        # Anthropic에는 response_format 같은 JSON 강제 옵션이 없으므로,
-        # assistant 메시지를 "{"로 미리 채워(prefill) JSON 출력을 유도한다.
+        # [2026-11-30 수정] Haiku 5.5는 assistant 메시지를 미리 채우는 prefill을 지원하지 않아
+        # assistant "{" 메시지를 제거하고, 시스템 프롬프트로 JSON만 출력하도록 지시한다.
         response = client.messages.create(
-            model="claude-sonnet-4-5",
+            model="claude-haiku-5-5",
             max_tokens=1024,
             system=self.EXTRACT_PROMPT,
             messages=[
-                {"role": "user", "content": f"User: {user_msg}\nAI: {ai_msg}"},
-                {"role": "assistant", "content": "{"}
+                {"role": "user", "content": f"User: {user_msg}\nAI: {ai_msg}"}
             ]
         )
 
         try:
-            # prefill한 "{"를 응답 앞에 다시 붙여 완전한 JSON으로 만든다
-            data = json.loads("{" + response.content[0].text)
+            # [2026-11-30 수정] prefill "{"를 붙이던 코드를 제거하고, thinking 블록을 제외한 text 블록만 모아 JSON으로 변환한다
+            data =json.loads("".join(b.text for b in response.content if b.type == "text"))
             for entity in data.get("entities", []):
                 name = entity["name"]
                 if name in self.entities:
@@ -85,13 +84,14 @@ def chat_with_entity_memory():
 
         # 4. Claude 호출
         response = client.messages.create(
-            model="claude-sonnet-4-5",
+            model="claude-haiku-5-5",
             max_tokens=1024,
             system=system_prompt,
             messages=messages
         )
 
-        assistant_msg = response.content[0].text
+        # [2026-11-30 수정] Haiku 5.5는 응답 앞에 thinking 블록이 올 수 있어 content[0].text 대신 text 블록만 모은다
+        assistant_msg = "".join(b.text for b in response.content if b.type == "text")
         messages.append({"role": "assistant", "content": assistant_msg})
         print(f"\nAI: {assistant_msg}")
 

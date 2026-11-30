@@ -5,10 +5,11 @@ from anthropic import Anthropic
 load_dotenv()
 client = Anthropic()
 
+# [2026-11-30 수정] Haiku 5.5가 Action을 텍스트로만 쓰고 툴을 호출하지 않는 경우가 있어 Action 줄에 실제 Tool 호출 지시를 추가
 REACT_SYSTEM_PROMPT = """
 당신은 Tool을 사용할 수 있는 AI 에이전트입니다. 반드시 다음 형식을 따릅니다.
 Thought: 지금까지 알아낸 것과 아직 부족한 정보를 한두 문장으로 분석합니다.
-Action: 그 판단에 따라 필요한 Tool을 호출합니다.
+Action: 그 판단에 따라 필요한 Tool을 호출합니다. Action은 텍스트로 쓰지 말고 실제 Tool 호출로 실행합니다.
 Observation: Tool 실행 결과이며, 시스템이 제공합니다.
 Tool을 호출하기 전에는 반드시 Thought를 텍스트로 먼저 출력합니다.
 Observation은 직접 지어내지 말고 시스템이 준 값만 사용합니다.
@@ -82,7 +83,7 @@ def run_react_agent(user_message, max_iterations=5):
 
     for i in range(max_iterations):
         response = client.messages.create(
-            model='claude-sonnet-4-5',
+            model='claude-haiku-5-5',
             max_tokens=1024,
             system=REACT_SYSTEM_PROMPT,
             messages=messages,

@@ -40,7 +40,7 @@ def project_growth(current: float, growth_rate: float, years: int) -> str:
     return f"현재 {current:g} → {years}년 후 약 {future:,.1f} (연 {rate:.0%} 성장 가정)"
 
 # 3) 모델 및 상수 초기화
-llm = ChatAnthropic(model="claude-sonnet-5")
+llm = ChatAnthropic(model="claude-sonnet-5-5")
 MAX_ROUNDS = 8        # 슈퍼바이저 ↔ 워커 왕복 횟수 제한
 MAX_TOOL_LOOPS = 5    # 워커 1회 실행 내부의 도구 루프 제한
 
@@ -85,7 +85,8 @@ def supervisor(state: State) -> Command:
             "round_count": count,
         })
 
-    router_llm = llm.with_structured_output(Route)
+    # [2026-11-30 수정] Sonnet 5.5는 툴 강제 호출을 지원하지 않아 구조화된 출력(json_schema) 방식을 사용한다
+    router_llm = llm.with_structured_output(Route, method="json_schema")
     decision = router_llm.invoke([
         {"role": "system", "content": SUPERVISOR_PROMPT},
         *state["messages"],

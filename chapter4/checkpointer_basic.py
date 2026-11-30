@@ -17,7 +17,7 @@ def get_weather(city: str) -> str:
 memory = MemorySaver()
 
 # 에이전트에 체크포인터 연결
-llm = ChatAnthropic(model="claude-sonnet-4-5")
+llm = ChatAnthropic(model="claude-haiku-5-5")
 agent = create_agent(llm, [get_weather], checkpointer=memory)
 
 # thread_id로 대화 구분
@@ -29,18 +29,19 @@ result1 = agent.invoke(
     {"messages": [("user", "서울 날씨 어때?")]},
     config=config1
 )
-print("사용자 A:", result1["messages"][-1].content)
+# [2026-11-30 수정] 최신 모델은 thinking 블록 때문에 content가 리스트로 올 수 있어 .content 대신 .text를 사용한다 (아래 출력도 동일)
+print("사용자 A:", result1["messages"][-1].text)
 
 # 사용자 B의 대화 (다른 thread)
 result2 = agent.invoke(
     {"messages": [("user", "부산 날씨 알려줘")]},
     config=config2
 )
-print("사용자 B:", result2["messages"][-1].content)
+print("사용자 B:", result2["messages"][-1].text)
 
 # 사용자 A가 이어서 대화 (이전 컨텍스트 자동 복원)
 result3 = agent.invoke(
     {"messages": [("user", "아까 물어본 도시 말고, 부산은?")]},
     config=config1  # 같은 thread_id
 )
-print("사용자 A (계속):", result3["messages"][-1].content)
+print("사용자 A (계속):", result3["messages"][-1].text)

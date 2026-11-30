@@ -26,13 +26,14 @@ def chat_with_memory():
                              if m["role"] == "system"), "")
         chat_msgs = [m for m in messages if m["role"] != "system"]
         response = client.messages.create(
-            model="claude-sonnet-4-5",
+            model="claude-haiku-5-5",
             max_tokens=1024,
             system=system_text,
             messages=chat_msgs
         )
 
-        assistant_msg = response.content[0].text
+        # [2026-11-30 수정] Haiku 5.5는 응답 앞에 thinking 블록이 올 수 있어 content[0].text 대신 text 블록만 모은다
+        assistant_msg = "".join(b.text for b in response.content if b.type == "text")
         
         # 4. AI 응답 저장
         messages.append({"role": "assistant", "content": assistant_msg})

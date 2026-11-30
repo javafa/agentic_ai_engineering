@@ -68,7 +68,7 @@ def run_agent(user_message):
 
     # 1. LLM에게 질문 + Tool 목록 전송
     response = client.messages.create(
-        model='claude-sonnet-4-5',
+        model='claude-haiku-5-5',
         max_tokens=1024,
         system=system_prompt,
         messages=messages,
@@ -104,15 +104,17 @@ def run_agent(user_message):
 
         # 5. LLM이 최종 답변 생성
         final = client.messages.create(
-            model='claude-sonnet-4-5',
+            model='claude-haiku-5-5',
             max_tokens=1024,
             system=system_prompt,
             messages=messages,
         )
-        answer = final.content[0].text
+        # [2026-11-30 수정] Haiku 5.5는 응답 앞에 thinking 블록이 올 수 있어 content[0].text 대신 text 블록만 모은다
+        answer = "".join(b.text for b in final.content if b.type == "text")
     else:
         # Tool 호출 없이 바로 답변한 경우
-        answer = response.content[0].text
+        # [2026-11-30 수정] Haiku 5.5는 응답 앞에 thinking 블록이 올 수 있어 content[0].text 대신 text 블록만 모은다
+        answer = "".join(b.text for b in response.content if b.type == "text")
 
     print(f'에이전트: {answer}')
     return answer

@@ -2,7 +2,7 @@ from langchain_anthropic import ChatAnthropic
 from dotenv import load_dotenv
 load_dotenv()
 
-llm = ChatAnthropic(model="claude-sonnet-4-5")
+llm = ChatAnthropic(model="claude-haiku-5-5")
  
 def rewrite_query(original_query: str, chat_history: str = "") -> str:
     """검색에 최적화된 쿼리로 리라이팅합니다."""
@@ -19,7 +19,8 @@ def rewrite_query(original_query: str, chat_history: str = "") -> str:
 최적화된 검색 쿼리:"""
  
     response = llm.invoke(prompt)
-    return response.content.strip()
+    # [2026-11-30 수정] 최신 모델은 thinking 블록 때문에 content가 리스트로 올 수 있어 .content 대신 .text를 사용한다
+    return response.text.strip()
  
 # 실행 예제
 original = "그거 어떻게 만들어?"

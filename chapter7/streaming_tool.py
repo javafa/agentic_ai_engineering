@@ -19,8 +19,9 @@ def add(a: int, b: int) -> int:
 
 tools = [add]
 
-llm = ChatAnthropic(model="claude-sonnet-5", streaming=True,
-                    thinking={"type": "disabled"}).bind_tools(tools)
+# [2026-11-30 수정] Sonnet 5.5는 thinking={"type": "disabled"}를 지원하지 않아 "between_tools"로 변경 (thinking 끔)
+llm = ChatAnthropic(model="claude-sonnet-5-5", streaming=True,
+                    thinking={"type": "between_tools"}).bind_tools(tools)
 
 def agent(state: State):
     return {"messages": [llm.invoke(state["messages"])]}

@@ -11,7 +11,7 @@ def count_tokens(messages: list[dict], system: str = SYSTEM_PROMPT) -> int:
     if not messages:
         return 0
     response = client.messages.count_tokens(
-        model="claude-sonnet-4-5",
+        model="claude-haiku-5-5",
         system=system,
         messages=messages,
     )
@@ -64,13 +64,14 @@ def chat_with_memory():
 
         # 4. 슬라이딩된 메시지로 API 호출
         response = client.messages.create(
-            model="claude-sonnet-4-5",
+            model="claude-haiku-5-5",
             max_tokens=1024,
             system=SYSTEM_PROMPT,
             messages=windowed_history
         )
 
-        assistant_msg = response.content[0].text
+        # [2026-11-30 수정] Haiku 5.5는 응답 앞에 thinking 블록이 올 수 있어 content[0].text 대신 text 블록만 모은다
+        assistant_msg = "".join(b.text for b in response.content if b.type == "text")
 
         # 5. AI 응답 저장
         messages.append({"role": "assistant", "content": assistant_msg})

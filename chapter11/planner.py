@@ -41,7 +41,8 @@ PLAN_USER = """[사용자 명령] {instruction}
 다음 행동 1개를 고르세요."""
  
 def plan_next(state) -> PlanStep:
-    model = planner_llm.with_structured_output(PlanStep)
+    # [2026-11-30 수정] Sonnet 5.5는 툴 강제 호출을 지원하지 않아 구조화된 출력(json_schema) 방식을 사용한다
+    model = planner_llm.with_structured_output(PlanStep, method="json_schema")
     # 현재 상태에서 인지된 물체 목록을 문자열로 파싱
     obs = state["observation"]
     objs = ", ".join(f"{o.name}({o.where})" for o in obs.objects) or "없음"

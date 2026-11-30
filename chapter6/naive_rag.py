@@ -66,7 +66,7 @@ retriever = vector_store.as_retriever(
     search_kwargs={"k": 3}  # 상위 3개 검색
 )
  
-llm = ChatAnthropic(model="claude-sonnet-4-5")
+llm = ChatAnthropic(model="claude-haiku-5-5")
  
 def naive_rag(question: str) -> str:
     """가장 기본적인 RAG 파이프라인"""
@@ -86,7 +86,8 @@ def naive_rag(question: str) -> str:
 질문: {question}"""
  
     response = llm.invoke(prompt)
-    return response.content
+    # [2026-11-30 수정] 최신 모델은 thinking 블록 때문에 content가 리스트로 올 수 있어 .content 대신 .text를 사용한다
+    return response.text
  
 # 테스트
 answer = naive_rag("에이전트의 네 가지 구성 요소는 무엇인가요?")

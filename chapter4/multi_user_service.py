@@ -41,7 +41,7 @@ class ChatService:
     def __init__(self, db_path: str = "service.db"):
         self.db_path = db_path
         self.tools = [get_current_time, calculate]
-        self.model = ChatAnthropic(model="claude-sonnet-4-5")
+        self.model = ChatAnthropic(model="claude-haiku-5-5")
         self._memory_cm = None
         self.agent = None
 
@@ -67,7 +67,8 @@ class ChatService:
             {"messages": [{"role": "user", "content": message}]},
             config=config,
         )
-        return result["messages"][-1].content
+        # [2026-11-30 수정] 최신 모델은 thinking 블록 때문에 content가 리스트로 올 수 있어 .content 대신 .text를 사용한다
+        return result["messages"][-1].text
 
 
 # 3) 서비스 실행 시뮬레이션

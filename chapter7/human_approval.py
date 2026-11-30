@@ -19,7 +19,8 @@ def send_email(to: str, subject: str, body: str) -> str:
     return f"{to}에게 '{subject}' 이메일 발송 완료"
 
 tools = [send_email]
-llm = ChatAnthropic(model="claude-sonnet-5").bind_tools(tools, tool_choice="any") # tool_choice 옵션이 any 이면 꼭 하나를 선택한다. 
+# [2026-11-30 수정] Sonnet 5.5는 tool_choice="any"(툴 강제 호출)를 지원하지 않아 기본값(auto)으로 변경
+llm =ChatAnthropic(model="claude-sonnet-5-5").bind_tools(tools)
 
 def agent_node(state: State) -> dict:
     return {"messages": [llm.invoke(state["messages"])]}
@@ -45,7 +46,8 @@ config = {"configurable": {"thread_id": "approval_demo"}}
 # 1단계: 에이전트 실행 (Tool 호출 직전에 멈춤)
 result = graph.invoke(
     {"messages": [
-        ("user", "팀장에게 회의 일정 변경 이메일 보내줘")
+        # [2026-11-30 수정] 툴 강제 호출 없이도 바로 send_email을 호출하도록 수신자와 일정을 요청에 명시
+        ("user", "팀장(lead@example.com)에게 내일 오전 10시 회의가 오후 3시로 변경됐다는 이메일 보내줘")
     ]},
     config=config
 )
@@ -68,7 +70,8 @@ approval = input("이메일을 발송할까요? (y/n): ")
 if approval.lower() == "y":
     # None을 보내면 중단된 지점부터 계속 실행
     result = graph.invoke(None, config=config)
-    print(result["messages"][-1].content)
+    # [2026-11-30 수정] 최신 모델은 thinking 블록 때문에 content가 리스트로 올 수 있어 .content 대신 .text를 사용한다
+    print(result["messages"][-1].text)
 else:
     print("발송이 취소되었습니다.")
 

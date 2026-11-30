@@ -79,7 +79,7 @@ def write_code(description: str, language: str = "python") -> str:
                {description}에 대한 코드\nprint('Hello from generated code')\n"""
 
 # 4) 모델과 상수 - 빠른 응답 확인을 위해 더 작은 모델로 변경
-llm = ChatAnthropic(model="claude-haiku-4-5")
+llm = ChatAnthropic(model="claude-haiku-5-5")
 MAX_ROUNDS = 8
 MAX_REVISIONS = 2   # 개발 팀 수정 루프 횟수 상한
 
@@ -135,12 +135,14 @@ def build_research_team():
              "당신은 분석가입니다. 검색 결과를 종합해 핵심 인사이트를 도출하세요."},
             *ensure_user_last(state["messages"])
         ])
-        log("analyzer", "RESULT", response.content, depth=1)
+        # [2026-11-30 수정] 최신 모델은 thinking 블록 때문에 content가 리스트로 올 수 있어 .content 대신 .text를 사용한다
+        log("analyzer", "RESULT", response.text, depth=1)
         return Command(
             goto=END,
             update={
                 "messages": [response],
-                "team_result": response.content
+                # [2026-11-30 수정] 최신 모델은 thinking 블록 때문에 content가 리스트로 올 수 있어 .content 대신 .text를 사용한다
+                "team_result": response.text
             }
         )
 
@@ -205,7 +207,8 @@ def build_dev_team():
         ])
 
         new_messages = [response]
-        code_text = response.content if isinstance(response.content, str) else ""
+        # [2026-11-30 수정] 최신 모델은 thinking 블록 때문에 content가 리스트로 올 수 있어 .content 대신 .text를 사용한다
+        code_text = response.text
         if response.tool_calls:
             produced = []
             for tc in response.tool_calls:

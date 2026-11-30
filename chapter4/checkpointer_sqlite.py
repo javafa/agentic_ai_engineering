@@ -16,7 +16,7 @@ def get_current_time() -> str:
 # 2) 체크포인터를 받아 ReAct 에이전트를 만드는 함수
 def build_agent(memory):
     """SQLite 체크포인터와 Tool을 연결한 ReAct 에이전트를 생성한다."""
-    model = ChatAnthropic(model="claude-sonnet-4-5")
+    model = ChatAnthropic(model="claude-haiku-5-5")
     tools = [get_current_time]
     return create_agent(model, tools, checkpointer=memory)
 
@@ -28,7 +28,8 @@ def chat(agent, user_id: str, message: str) -> str:
         {"messages": [{"role": "user", "content": message}]},
         config=config,
     )
-    return result["messages"][-1].content
+    # [2026-11-30 수정] 최신 모델은 thinking 블록 때문에 content가 리스트로 올 수 있어 .content 대신 .text를 사용한다
+    return result["messages"][-1].text
 
 # 4) 서비스 실행 시뮬레이션
 #    with 블록이 끝날 때 DB 연결이 안전하게 해제된다.

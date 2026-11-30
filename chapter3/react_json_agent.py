@@ -95,7 +95,7 @@ def run_react_json_agent(user_message: str, max_iterations: int = 5):
     for i in range(max_iterations):
         # Claude 모델을 호출합니다.
         response = client.messages.create(
-            model='claude-sonnet-4-5',
+            model='claude-haiku-5-5',
             system=SYSTEM_PROMPT,
             max_tokens=1024,
             messages=messages,

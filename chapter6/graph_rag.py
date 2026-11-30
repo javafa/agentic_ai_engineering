@@ -4,7 +4,7 @@ from langchain_anthropic import ChatAnthropic
 from dotenv import load_dotenv
 
 load_dotenv()
-llm = ChatAnthropic(model="claude-sonnet-4-5")
+llm = ChatAnthropic(model="claude-haiku-5-5")
 
 # 온톨로지: 추출할 엔티티와 관계의 타입을 미리 정의한다
 ONTOLOGY = {
@@ -28,7 +28,8 @@ def extract_graph(text: str) -> dict:
   "relations": [{{"source": "출발", "target": "도착", "type": "관계"}}]}}"""
 
     response = llm.invoke(prompt)
-    raw = response.content.strip()
+    # [2026-11-30 수정] 최신 모델은 thinking 블록 때문에 content가 리스트로 올 수 있어 .content 대신 .text를 사용한다
+    raw = response.text.strip()
     if raw.startswith("```"):              # 마크다운 코드블록 제거
         raw = raw.split("```")[1].lstrip("json").strip()
     return json.loads(raw)

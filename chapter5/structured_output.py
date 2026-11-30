@@ -32,7 +32,7 @@ tools = [
 ]
 
 response = client.messages.create(
-    model="claude-sonnet-4-5",
+    model="claude-haiku-5-5",
     max_tokens=1024,
     system="맛집 정보를 제공합니다.",
     messages=[

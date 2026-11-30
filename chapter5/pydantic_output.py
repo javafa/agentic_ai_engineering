@@ -25,7 +25,7 @@ parser = PydanticOutputParser(pydantic_object=TaskPlan)
 print(parser.get_format_instructions())
  
 # LLM에게 요청
-llm = ChatAnthropic(model="claude-sonnet-4-5")
+llm = ChatAnthropic(model="claude-haiku-5-5")
 
 prompt = f"""다음 작업의 실행 계획을 세워주세요.
 작업: 블로그 포스트 작성하기
@@ -35,7 +35,8 @@ response = llm.invoke(prompt)
  
 # 응답을 Pydantic 모델로 파싱 + 검증
 try:
-    plan = parser.parse(response.content)
+    # [2026-11-30 수정] 최신 모델은 thinking 블록 때문에 content가 리스트로 올 수 있어 .content 대신 .text를 사용한다
+    plan = parser.parse(response.text)
     print(f"목표: {plan.goal}")
     print(f"단계: {len(plan.steps)}개")
     print(f"예상 시간: {plan.estimated_minutes}분")

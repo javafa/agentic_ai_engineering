@@ -144,7 +144,8 @@ def review(state: AnalystState) -> dict:
     if rounds >= MAX_REVIEW:                      # 검토 한도 > 더 고치지 않고 통과
         return {"verdict": "ok", "review_rounds": rounds}
     rubric = "\n".join(f"- {c}" for c in ANALYSIS_CONSTITUTION)
-    reviewer = llm.with_structured_output(Review)
+    # [2026-11-30 수정] Sonnet 5.5는 툴 강제 호출을 지원하지 않아 구조화된 출력(json_schema) 방식을 사용한다
+    reviewer = llm.with_structured_output(Review, method="json_schema")
     r = reviewer.invoke([
         {"role": "system", "content": REVIEW_SYS.format(constitution=rubric)},
         {"role": "user", "content": f"[질문]\n{state['question']}\n\n[코드]\n{state['code']}"

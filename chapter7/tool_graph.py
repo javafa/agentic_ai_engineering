@@ -31,7 +31,7 @@ def get_weather(city: str) -> str:
 
 # Tool 연결
 tools = [calculate, get_weather]
-llm = ChatAnthropic(model="claude-sonnet-5").bind_tools(tools)
+llm = ChatAnthropic(model="claude-sonnet-5-5").bind_tools(tools)
 
 # agent 노드 함수 정의
 def agent_node(state: State) -> dict:
@@ -63,4 +63,5 @@ result = graph.invoke(
 )
 # 6단계 : 종료후 invoke 를 빠져나온다.
 # 종료 후 출력
-print(result["messages"][-1].content)
+# [2026-11-30 수정] 최신 모델은 thinking 블록 때문에 content가 리스트로 올 수 있어 .content 대신 .text를 사용한다
+print(result["messages"][-1].text)

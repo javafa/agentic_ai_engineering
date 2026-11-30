@@ -13,7 +13,7 @@ from formatter import serialize_for_llm, fmt, sign
 from notify import send_slack, send_kakao
 from common import log
  
-llm = ChatAnthropic(model="claude-haiku-4-5")
+llm = ChatAnthropic(model="claude-haiku-5-5")
  
 # 5개 노드가 공유하는 상태
 class BriefingState(TypedDict):
